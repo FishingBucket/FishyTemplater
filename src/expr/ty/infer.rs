@@ -501,5 +501,14 @@ pub fn infer_expression(
             span: expr.span,
             data: ExprKind::Dice(infer_dice(dice, types, symbols)?),
         }),
+        ExprKind::Grouping(expr) => {
+            let span = expr.span;
+            let inner = infer_expression(*expr, types, symbols)?;
+            Ok(Expr {
+                ty: inner.ty.clone(),
+                span: span,
+                data: ExprKind::Grouping(Box::new(inner)),
+            })
+        }
     }
 }

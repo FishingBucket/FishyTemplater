@@ -584,8 +584,11 @@ impl Parser {
             TokenType::String(s) => Ok(Expr::new(token.span, ExprKind::StringLiteral(s))),
             TokenType::LParen => {
                 let inner = self.parse_expr()?;
-                self.expect(TokenType::RParen, "to close a grouping")?;
-                Ok(inner)
+                let end = self.expect(TokenType::RParen, "to close a grouping")?;
+                Ok(Expr::new(
+                    token.span + end.span,
+                    ExprKind::Grouping(Box::new(inner)),
+                ))
             }
             _ => Err(ParseError(token.span, format!("Unexpected {}", token.tty))),
         }

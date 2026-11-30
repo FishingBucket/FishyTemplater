@@ -112,14 +112,19 @@ fn test_operations() {
                 },
                 operator: BinOp::Times,
                 *right: Expr {
-                    data: ExprKind::BinOp {
-                        *left: Expr {
-                            data: ExprKind::IntLiteral(1),
-                            ..
-                        },
-                        operator: BinOp::Add,
-                        *right: Expr {
-                            data: ExprKind::IntLiteral(2),
+                    data: ExprKind::Grouping {
+                        *0: Expr {
+                            data: ExprKind::BinOp {
+                                *left: Expr {
+                                    data: ExprKind::IntLiteral(1),
+                                    ..
+                                },
+                                operator: BinOp::Add,
+                                *right: Expr {
+                                    data: ExprKind::IntLiteral(2),
+                                    ..
+                                }
+                            },
                             ..
                         }
                     },

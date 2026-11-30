@@ -168,4 +168,5 @@ pub enum ExprKind {
         value: Box<Expr>,
     },
     Dice(Dice),
+    Grouping(Box<Expr>),
 }

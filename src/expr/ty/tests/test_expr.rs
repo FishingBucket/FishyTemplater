@@ -151,10 +151,16 @@ fn test_unop() {
             data: ExprKind::UnOp {
                 operator: UnOp::Not,
                 *value: Expr {
-                    data: ExprKind::UnOp {
-                        operator: UnOp::Negative,
-                        *value: Expr {
-                            data: ExprKind::IntLiteral(1),
+                    data: ExprKind::Grouping {
+                        *0: Expr {
+                            data: ExprKind::UnOp {
+                                operator: UnOp::Negative,
+                                *value: Expr {
+                                    data: ExprKind::IntLiteral(1),
+                                    ty: Type::Int,
+                                    ..
+                                }
+                            },
                             ty: Type::Int,
                             ..
                         }
@@ -262,15 +268,23 @@ fn test_arrow() {
         Ok(Expr {
             data: ExprKind::Arrow {
                 *predicate: Expr {
-                    data: ExprKind::Arrow {
-                        *predicate: Expr {
-                            data: ExprKind::IntLiteral(1),
-                            ty: Type::Int,
-                            ..
-                        },
-                        *then: Expr {
-                            data: ExprKind::IntLiteral(2),
-                            ty: Type::Int,
+                    data: ExprKind::Grouping {
+                        *0: Expr {
+                            data: ExprKind::Arrow {
+                                *predicate: Expr {
+                                    data: ExprKind::IntLiteral(1),
+                                    ty: Type::Int,
+                                    ..
+                                },
+                                *then: Expr {
+                                    data: ExprKind::IntLiteral(2),
+                                    ty: Type::Int,
+                                    ..
+                                }
+                            },
+                            ty: Type::Maybe {
+                                *0: Type::Int
+                            },
                             ..
                         }
                     },

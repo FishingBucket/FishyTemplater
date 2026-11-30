@@ -28,18 +28,24 @@ fn test_dice() {
                     cp: Some(ComparePoint {
                         operator: CompOp::GreaterEquals,
                         *value: Expr {
-                            data: ExprKind::BinOp {
-                                *left: Expr {
-                                    data: ExprKind::IntLiteral(3),
+                            data: ExprKind::Grouping {
+                                *0: Expr {
+                                    data: ExprKind::BinOp {
+                                        *left: Expr {
+                                            data: ExprKind::IntLiteral(3),
+                                            ty: Type::Int,
+                                            ..
+                                        },
+                                        operator: BinOp::Subtract,
+                                        *right: Expr {
+                                            data: ExprKind::IntLiteral(2),
+                                            ty: Type::Int,
+                                            ..
+                                        }
+                                    },
                                     ty: Type::Int,
                                     ..
                                 },
-                                operator: BinOp::Subtract,
-                                *right: Expr {
-                                    data: ExprKind::IntLiteral(2),
-                                    ty: Type::Int,
-                                    ..
-                                }
                             },
                             ty: Type::Int,
                             ..

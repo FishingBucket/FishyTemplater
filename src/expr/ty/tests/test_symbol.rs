@@ -192,7 +192,13 @@ fn test_overload() {
         Ok(Expr {
             data: ExprKind::MethodCall {
                 *this: Expr {
-                    data: ExprKind::FloatLiteral(1.0),
+                    data: ExprKind::Grouping {
+                        *0: Expr {
+                            data: ExprKind::FloatLiteral(1.0),
+                            ty: Type::Float,
+                            ..
+                        }
+                    },
                     ty: Type::Float,
                     ..
                 },
@@ -214,7 +220,13 @@ fn test_overload() {
         Ok(Expr {
             data: ExprKind::MethodCall {
                 *this: Expr {
-                    data: ExprKind::FloatLiteral(1.0),
+                    data: ExprKind::Grouping {
+                        *0: Expr {
+                            data: ExprKind::FloatLiteral(1.0),
+                            ty: Type::Float,
+                            ..
+                        }
+                    },
                     ty: Type::Float,
                     ..
                 },
@@ -245,10 +257,16 @@ fn test_walrus() {
         Ok(Expr {
             data: ExprKind::BinOp {
                 *left: Expr {
-                    data: ExprKind::Walrus {
-                        variable: "x",
-                        *value: Expr {
-                            data: ExprKind::IntLiteral(3),
+                    data: ExprKind::Grouping {
+                        *0: Expr {
+                            data: ExprKind::Walrus {
+                                variable: "x",
+                                *value: Expr {
+                                    data: ExprKind::IntLiteral(3),
+                                    ty: Type::Int,
+                                    ..
+                                }
+                            },
                             ty: Type::Int,
                             ..
                         }
@@ -279,17 +297,25 @@ fn test_type_narrowing() {
                     data: ExprKind::Walrus {
                         variable: "n",
                         *value: Expr {
-                            data: ExprKind::Arrow {
-                                *predicate: Expr {
-                                    data: ExprKind::Variable("n"),
-                                    ty: Type::Int,
+                            data: ExprKind::Grouping {
+                                *0: Expr {
+                                    data: ExprKind::Arrow {
+                                        *predicate: Expr {
+                                            data: ExprKind::Variable("n"),
+                                            ty: Type::Int,
+                                            ..
+                                        },
+                                        *then: Expr {
+                                            data: ExprKind::FloatLiteral(4.),
+                                            ty: Type::Float,
+                                            ..
+                                        },
+                                    },
+                                    ty: Type::Maybe {
+                                        *0: Type::Float
+                                    },
                                     ..
-                                },
-                                *then: Expr {
-                                    data: ExprKind::FloatLiteral(4.),
-                                    ty: Type::Float,
-                                    ..
-                                },
+                                }
                             },
                             ty: Type::Maybe {
                                 *0: Type::Float
