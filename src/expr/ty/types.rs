@@ -117,7 +117,6 @@ impl Type {
         match (self, other) {
             (a, b) if a == &b => true,
             (Type::Int, Type::Float) => true,
-            (Type::Bool, Type::Int) => true,
             (Type::List(a), Type::List(b)) => a.subtypes(*b, types),
             (Type::None, Type::Maybe(_)) => true,
             _ => false,
@@ -130,8 +129,6 @@ impl Type {
             (a, b) if a == b => Ok(a.clone()),
             (Type::Unknown, t) | (t, Type::Unknown) => Ok(t.clone()),
             (Type::Int, Type::Float) | (Type::Float, Type::Int) => Ok(Type::Float),
-            (Type::String, Type::Bool | Type::Float | Type::Int)
-            | (Type::Bool | Type::Float | Type::Int, Type::String) => Ok(Type::String),
             (Type::List(a), Type::List(b)) => Ok(Type::List(Box::new(Self::lub(a, b, types)?))),
             (Type::None, Type::Maybe(a)) | (Type::Maybe(a), Type::None) => {
                 Ok(Type::Maybe(a.clone()))

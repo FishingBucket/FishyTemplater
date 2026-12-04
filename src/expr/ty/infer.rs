@@ -144,17 +144,22 @@ pub fn infer_expression(
         } => {
             let left_inferred = infer_expression(*left, types, symbols)?;
             let right_inferred = infer_expression(*right, types, symbols)?;
+            if left_inferred.ty.subtypes(Type::String, types)
+                && right_inferred.ty.subtypes(Type::Int, types)
+                && let BinOp::Times = operator
+            {
+                return Ok(Expr {
+                    span: expr.span,
+                    data: ExprKind::BinOp {
+                        left: Box::new(left_inferred),
+                        operator,
+                        right: Box::new(right_inferred),
+                    },
+                    ty: Type::String,
+                });
+            }
             match Type::lub(&left_inferred.ty, &right_inferred.ty, types) {
                 Ok(supertype) => match (&operator, &left_inferred.ty, &right_inferred.ty) {
-                    (BinOp::Add, Type::String, _) | (BinOp::Add, _, Type::String) => Ok(Expr {
-                        span: expr.span,
-                        ty: Type::String,
-                        data: ExprKind::BinOp {
-                            left: Box::new(left_inferred),
-                            operator,
-                            right: Box::new(right_inferred),
-                        },
-                    }),
                     (
                         BinOp::Add
                         | BinOp::Subtract

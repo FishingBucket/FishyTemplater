@@ -5,3 +5,6 @@ edition = "2024"
 
 [dev-dependencies]
 assert-struct = "0.5.0"
+
+[dependencies]
+rand = "0.10.4"
