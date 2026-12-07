@@ -143,10 +143,30 @@ pub fn infer_expression(
             right,
         } => {
             let left_inferred = infer_expression(*left, types, symbols)?;
-            if let BinOp::And | BinOp::Or = operator {
-                return;
+            let right_inferred: Expr;
+            if (operator == BinOp::Add || operator == BinOp::Or) && left_inferred.ty.is_bool() {
+                symbols.push_layer();
+                if operator == BinOp::Add {
+                    narrow(&left_inferred, types, symbols, NarrowKind::Truthy);
+                } else {
+                    narrow(&left_inferred, types, symbols, NarrowKind::Falsy);
+                }
+                right_inferred = infer_expression(*right, types, symbols)?;
+                symbols.pop_layer();
+                if right_inferred.ty.is_bool() {
+                    return Ok(Expr {
+                        span: expr.span,
+                        ty: Type::Bool,
+                        data: ExprKind::BinOp {
+                            left: Box::new(left_inferred),
+                            operator,
+                            right: Box::new(right_inferred),
+                        },
+                    });
+                }
+            } else {
+                right_inferred = infer_expression(*right, types, symbols)?;
             }
-            let right_inferred = infer_expression(*right, types, symbols)?;
             if left_inferred.ty.subtypes(Type::String, types)
                 && right_inferred.ty.subtypes(Type::Int, types)
                 && let BinOp::Times = operator
