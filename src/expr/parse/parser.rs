@@ -200,35 +200,37 @@ impl Parser {
     }
 
     fn parse_or(&mut self) -> Result<Expr, ParseError> {
-        let mut expr = self.parse_and()?;
-        while let Some(_) = self.maybe(TokenType::Or) {
-            let right = self.parse_and()?;
-            expr = Expr::new(
+        let expr = self.parse_and()?;
+        if let Some(_) = self.maybe(TokenType::Or) {
+            let right = self.parse_or()?;
+            Ok(Expr::new(
                 expr.span + right.span,
                 ExprKind::BinOp {
                     left: Box::new(expr),
                     operator: BinOp::Or,
-                    right: Box::new(right),
-                },
-            );
+                    right: Box::new(right)
+                }
+            ))
+        } else {
+            Ok(expr)
         }
-        Ok(expr)
     }
 
     fn parse_and(&mut self) -> Result<Expr, ParseError> {
-        let mut expr = self.parse_not()?;
-        while let Some(_) = self.maybe(TokenType::And) {
-            let right = self.parse_not()?;
-            expr = Expr::new(
+        let expr = self.parse_not()?;
+        if let Some(_) = self.maybe(TokenType::And) {
+            let right = self.parse_and()?;
+            Ok(Expr::new(
                 expr.span + right.span,
                 ExprKind::BinOp {
                     left: Box::new(expr),
                     operator: BinOp::And,
-                    right: Box::new(right),
-                },
-            );
+                    right: Box::new(right)
+                }
+            ))
+        } else {
+            Ok(expr)
         }
-        Ok(expr)
     }
 
     fn parse_not(&mut self) -> Result<Expr, ParseError> {

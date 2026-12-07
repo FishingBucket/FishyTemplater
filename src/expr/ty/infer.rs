@@ -143,6 +143,9 @@ pub fn infer_expression(
             right,
         } => {
             let left_inferred = infer_expression(*left, types, symbols)?;
+            if let BinOp::And | BinOp::Or = operator {
+                return;
+            }
             let right_inferred = infer_expression(*right, types, symbols)?;
             if left_inferred.ty.subtypes(Type::String, types)
                 && right_inferred.ty.subtypes(Type::Int, types)
