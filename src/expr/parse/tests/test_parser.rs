@@ -70,6 +70,33 @@ fn test_ident() {
 #[test]
 fn test_operations() {
     assert_struct!(
+        parse("true && false && null"),
+        Ok(Expr {
+            data: ExprKind::BinOp {
+                *left: Expr {
+                    data: ExprKind::BoolLiteral(true),
+                    ..
+                },
+                operator: BinOp::And,
+                *right: Expr {
+                    data: ExprKind::BinOp {
+                        *left: Expr {
+                            data: ExprKind::BoolLiteral(false),
+                            ..
+                        },
+                        operator: BinOp::And,
+                        *right: Expr {
+                            data: ExprKind::None,
+                            ..
+                        }
+                    },
+                    ..
+                }
+            },
+            ..
+        })
+    );
+    assert_struct!(
         parse("3 + +8"),
         Ok(Expr {
             data: ExprKind::BinOp {
