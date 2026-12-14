@@ -144,9 +144,9 @@ pub fn infer_expression(
         } => {
             let left_inferred = infer_expression(*left, types, symbols)?;
             let right_inferred: Expr;
-            if (operator == BinOp::Add || operator == BinOp::Or) && left_inferred.ty.is_bool() {
+            if (operator == BinOp::And || operator == BinOp::Or) && left_inferred.ty.is_bool() {
                 symbols.push_layer();
-                if operator == BinOp::Add {
+                if operator == BinOp::And {
                     narrow(&left_inferred, types, symbols, NarrowKind::Truthy);
                 } else {
                     narrow(&left_inferred, types, symbols, NarrowKind::Falsy);
